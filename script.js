@@ -73,9 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ─── 3. TICKER ─── */
   const services = [
-    'General Dentistry', 'Teeth Cleaning & Whitening', 'Root Canal Treatment',
+    'Emergency Dental Care', 'General Dentistry', 'Teeth Cleaning & Whitening', 'Root Canal Treatment', 'Laser Dentistry',
     'Dental Implants', 'Braces & Aligners', 'Smile Makeover & Cosmetic Dentistry',
-    'Pediatric Dentistry', 'Tooth Extraction', 'Crowns & Bridges', 'Emergency Dental Care',
+    'Pediatric Dentistry', 'Tooth Extraction', 'Crowns & Bridges',
   ];
   const track = document.getElementById('ticker');
   if (track) {
@@ -115,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = 0; i < count; i++) {
         const d = document.createElement('button');
         d.className = 'svc-dot' + (i === 0 ? ' active' : '');
+        d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
         d.addEventListener('click', () => goTo(i));
         dotsWrap.appendChild(d);
       }
@@ -138,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function next() { goTo(currentIndex < maxIndex() ? currentIndex + 1 : 0); }
     function prev() { goTo(currentIndex > 0 ? currentIndex - 1 : maxIndex()); }
 
-    function startAuto() { stopAuto(); autoTimer = setInterval(next, 3000); }
+    function startAuto() { stopAuto(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; autoTimer = setInterval(next, 4000); }
     function stopAuto()  { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
 
     viewport.addEventListener('mouseenter', stopAuto);
@@ -205,7 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     render();
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
-    setInterval(() => { const pages = Math.ceil(REVIEWS.length / perPage()); if (pages > 1) { page = (page + 1) % pages; render(); } }, 7000);
+    let hold = false; const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ['pointerenter', 'focusin'].forEach(ev => grid.addEventListener(ev, () => { hold = true; }));
+    ['pointerleave', 'focusout'].forEach(ev => grid.addEventListener(ev, () => { hold = false; }));
+    setInterval(() => { if (hold || rm || document.hidden) return; const pages = Math.ceil(REVIEWS.length / perPage()); if (pages > 1) { page = (page + 1) % pages; render(); } }, 7000);
   })();
 
   /* ─── HERO: rotating headline, pause rules, highlight count-up ─── */
@@ -314,9 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   /* ─── 8. STAGGER CARDS ─── */
-  document.querySelectorAll('.svc-card, .why-pillar, .t-card').forEach((card, i) => {
-    card.style.transitionDelay = `${i * 0.07}s`;
-  });
+  /* (removed) per-card transitionDelay made hover/tilt lag on later cards; the carousel is revealed as a whole */
 
   /* ─── 9. COUNTER ANIMATION ─── */
   function animateCounter(el) {
@@ -476,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     requestAnimationFrame(drawFrame);
   }
-  drawFrame();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) canvas.style.display = 'none'; else drawFrame();
 
 }); // end DOMContentLoaded
 
@@ -516,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fields.date.min = iso;
   }
 
-  const PHONE_RE = /^[0-9+\-\s()]{7,16}$/;
+  const PHONE_RE = { test: isValidPhone };
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function setError(key, message) {
@@ -632,6 +634,11 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ══════════════════════════════════════════════════════
    DUAL BOOKING MODAL — In-Clinic vs Teleconsultation
 ══════════════════════════════════════════════════════ */
+function isValidPhone(v) {
+  const digits = String(v).replace(/\D/g, '');
+  return /^[0-9+\-\s()]+$/.test(v) && digits.length >= 10 && digits.length <= 15;
+}
+
 function openWhatsApp(encoded, win) {
   const url = 'https://wa.me/919486669903?text=' + encoded;
   if (win && !win.closed) win.location.href = url; else window.location.href = url;
@@ -815,28 +822,116 @@ function initGalleryAndLightbox() {
 }
 
 /* ══════════════════════════════════════════════════════
-   DENTAL TOURISM — SAVINGS CALCULATOR
+   DENTAL TOURISM — DYNAMIC SAVINGS CALCULATOR
+   Everything on screen (headline "up to X%", comparison cards, results,
+   WhatsApp message) is computed from the tables below. Edit prices here only.
 ══════════════════════════════════════════════════════ */
 (function () {
-  const treatmentSel = document.getElementById('tcTreatment');
-  const countrySel   = document.getElementById('tcCountry');
-  const elIndia   = document.getElementById('tcIndia');
-  const elAbroad  = document.getElementById('tcAbroad');
-  const elSaving  = document.getElementById('tcSaving');
-  if (!treatmentSel || !countrySel) return;
+  /* USD, indicative. zen = ZEN price per unit, usa = typical USA price per unit, max = max quantity */
+  const TREATMENTS = {
+    implant:   { label: 'Dental implant (single)', zen: 600,  usa: 3500, max: 6 },
+    crown:     { label: 'Zirconia crown',          zen: 200,  usa: 1200, max: 8 },
+    rct:       { label: 'Root canal treatment',    zen: 120,  usa: 1000, max: 6 },
+    braces:    { label: 'Braces (full course)',    zen: 1200, usa: 5000, max: 1 },
+    whitening: { label: 'Teeth whitening',         zen: 100,  usa: 500,  max: 2 }
+  };
+  /* f = country price as a fraction of the USA price */
+  const COUNTRIES = {
+    usa: { label: 'USA',         icon: 'fa-earth-americas', f: 1   },
+    uk:  { label: 'UK',          icon: 'fa-earth-europe',   f: 0.8 },
+    au:  { label: 'Australia',   icon: 'fa-earth-oceania',  f: 0.9 },
+    ca:  { label: 'Canada',      icon: 'fa-earth-americas', f: 0.9 },
+    me:  { label: 'Middle East', icon: 'fa-earth-asia',     f: 0.7 }
+  };
+  /* Approximate rates per 1 USD — update occasionally */
+  const CURRENCIES = {
+    USD: { label: 'US Dollar (USD)',     rate: 1,    loc: 'en-US' },
+    GBP: { label: 'British Pound (GBP)', rate: 0.78, loc: 'en-GB' },
+    EUR: { label: 'Euro (EUR)',          rate: 0.92, loc: 'en-IE' },
+    INR: { label: 'Indian Rupee (INR)',  rate: 88,   loc: 'en-IN' }
+  };
 
-  function calc() {
-    const [india, abroadUSD] = treatmentSel.value.split('|').map(Number);
-    const factor = parseFloat(countrySel.value);
-    const abroad = Math.round(abroadUSD * factor);
-    const savingPct = Math.round(((abroad - india) / abroad) * 100);
-    elIndia.textContent  = '$' + india.toLocaleString();
-    elAbroad.textContent = '$' + abroad.toLocaleString();
-    elSaving.textContent = savingPct + '%';
+  const $ = id => document.getElementById(id);
+  const tSel = $('tcTreatment'), cSel = $('tcCountry'), curSel = $('tcCurrency'), qtyEl = $('tcQty');
+  const cmp = $('tcCompare');
+  if (!tSel || !cSel || !curSel || !qtyEl || !cmp) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const opts = (obj, key) => Object.entries(obj).map(([k, v]) => `<option value="${k}">${v[key]}</option>`).join('');
+  tSel.innerHTML = opts(TREATMENTS, 'label');
+  cSel.innerHTML = opts(COUNTRIES, 'label');
+  curSel.innerHTML = opts(CURRENCIES, 'label');
+
+  const money = usd => {
+    const c = CURRENCIES[curSel.value];
+    return new Intl.NumberFormat(c.loc, { style: 'currency', currency: curSel.value, maximumFractionDigits: 0 }).format(usd * c.rate);
+  };
+  const pctSave = (zen, abroad) => abroad > 0 ? Math.round((1 - zen / abroad) * 100) : 0;
+
+  /* Headline: best saving across every treatment × country */
+  let best = 0;
+  Object.values(TREATMENTS).forEach(t => Object.values(COUNTRIES).forEach(c => { best = Math.max(best, pctSave(t.zen, t.usa * c.f)); }));
+  document.querySelectorAll('[data-max-save]').forEach(el => { el.textContent = best + '%'; });
+
+  /* Smoothly count a number to its new value */
+  function tween(el, to, fmt) {
+    const from = el._v == null ? 0 : el._v, id = el._tw = (el._tw || 0) + 1;
+    el._v = to;
+    if (reduce || from === to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 450;
+    (function frame(t) {
+      if (el._tw !== id) return;
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(frame);
+    })(t0);
   }
-  treatmentSel.addEventListener('change', calc);
-  countrySel.addEventListener('change', calc);
-  calc();
+
+  function render() {
+    const t = TREATMENTS[tSel.value], c = COUNTRIES[cSel.value];
+    qtyEl.max = t.max; qtyEl.disabled = t.max === 1;
+    const q = Math.min(t.max, Math.max(1, parseInt(qtyEl.value, 10) || 1));
+    qtyEl.value = q;
+    $('tcQtyMinus').disabled = qtyEl.disabled || q <= 1;
+    $('tcQtyPlus').disabled  = qtyEl.disabled || q >= t.max;
+
+    const zen = t.zen * q, abroad = Math.round(t.usa * c.f * q), save = abroad - zen, pct = pctSave(zen, abroad);
+    const what = (q > 1 ? q + ' × ' : '') + t.label;
+
+    /* comparison cards (re-built for the chosen treatment + quantity) */
+    const prices = Object.values(COUNTRIES).map(x => Math.round(t.usa * x.f * q));
+    const ref = Math.max(zen, ...prices);
+    const card = (cls, icon, name, price, foot) =>
+      `<div class="tourism-compare-card ${cls}" role="listitem"><div class="tc-flag"><i class="fa-solid ${icon}" aria-hidden="true"></i></div><h5>${name}</h5><div class="tc-price">${money(price)}</div><div class="tc-save">${foot}</div><div class="tc-bar" aria-hidden="true"><i style="width:${Math.max(5, price / ref * 100)}%"></i></div></div>`;
+    cmp.innerHTML = card('is-india', 'fa-location-dot', 'Pondicherry', zen, '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ZEN price') +
+      Object.entries(COUNTRIES).map(([k, x]) => {
+        const p = Math.round(t.usa * x.f * q);
+        return card(k === cSel.value ? 'is-selected' : '', x.icon, x.label, p, 'Save ' + Math.max(0, pctSave(zen, p)) + '%');
+      }).join('');
+    $('tcCompareTitle').textContent = 'Estimated cost: ' + what;
+
+    /* results */
+    $('tcAbroadLbl').textContent = 'In ' + c.label;
+    tween($('tcIndia'),  zen,    money);
+    tween($('tcAbroad'), abroad, money);
+    tween($('tcSaving'), Math.max(0, save), money);
+    $('tcPct').textContent = save > 0 ? pct + '% less than in ' + c.label : '';
+    $('tcMeterFill').style.width = (abroad > 0 ? Math.min(100, zen / abroad * 100) : 100) + '%';
+    $('tcMeterText').textContent = save > 0
+      ? 'With ZEN you pay only ' + (100 - pct) + '% of the ' + c.label + ' price'
+      : 'Prices are comparable. Talk to us for a tailored plan.';
+    $('tcSummary').textContent = `${what}: ZEN ${money(zen)} versus ${c.label} ${money(abroad)}. ` + (save > 0 ? `You save ${money(save)} (${pct}%).` : '');
+
+    /* WhatsApp message carries the visitor's own selection */
+    const msg = `Hello, I'm interested in dental tourism at ZEN | Outtamane's Dental Clinic.\nTreatment: ${what}\nComparing with: ${c.label}` + (save > 0 ? `\nEstimated saving: ${money(save)} (${pct}%)` : '');
+    $('tcWhatsApp').href = 'https://wa.me/919486669903?text=' + encodeURIComponent(msg);
+  }
+
+  [tSel, cSel, curSel].forEach(el => el.addEventListener('change', render));
+  qtyEl.addEventListener('change', render);
+  $('tcQtyMinus').addEventListener('click', () => { qtyEl.value = (parseInt(qtyEl.value, 10) || 1) - 1; render(); });
+  $('tcQtyPlus').addEventListener('click',  () => { qtyEl.value = (parseInt(qtyEl.value, 10) || 1) + 1; render(); });
+  render();
 })();
 
 /* ══════════════════════════════════════════════════════
@@ -882,7 +977,7 @@ function initGalleryAndLightbox() {
     }
   });
 
-  const PHONE_RE = /^[0-9+\-\s()]{7,16}$/;
+  const PHONE_RE = { test: isValidPhone };
   nameEl.addEventListener('input',  () => { errName.textContent = ''; nameEl.classList.remove('wl-bad'); });
   phoneEl.addEventListener('input', () => { errPhone.textContent = ''; phoneEl.classList.remove('wl-bad'); });
 

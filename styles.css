@@ -2573,3 +2573,90 @@ section > .container, .container { width: min(100% - 2*var(--section-px), 1240px
 .hero-buttons .btn-primary:hover, .nav-cta:hover, .wl-submit:hover { background: #8F3752; color: #fff; box-shadow: 0 10px 24px rgba(169,71,99,.38); }
 .hero-buttons .btn-outline { background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1.5px solid rgba(169,71,99,.45); color: #7A2E45; }
 .hero-buttons .btn-outline:hover { background: #fff; border-color: #A94763; color: #A94763; }
+
+/* ══════════ DENTAL TOURISM — dynamic calculator enhancements ══════════ */
+.tourism-hl { color: var(--gold-dark); font-weight: 700; white-space: nowrap; background: linear-gradient(transparent 62%, rgba(243,135,158,.28) 62%); padding: 0 4px; border-radius: 3px; }
+.tourism-head { max-width: 760px; }
+.tourism-badges { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0 0; padding: 0; }
+.tourism-badges li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 9999px; background: #fff; border: 1.5px solid rgba(243,135,158,.35); font-size: 13px; font-weight: 600; color: var(--brown-deep); }
+.tourism-badges i { color: var(--gold); }
+.tourism-badges b { color: #2E7D50; }
+.tourism-sub { text-align: center; font-family: var(--font-display); font-size: clamp(17px,2.2vw,21px); color: var(--brown-deep); margin: 0 auto 16px; padding: 0 var(--section-px); }
+.tourism-compare { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tourism-compare-card { transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; }
+.tourism-compare-card.is-selected { border-color: var(--gold); box-shadow: 0 8px 26px rgba(243,135,158,.28); transform: translateY(-3px); }
+.tourism-compare-card .tc-save i { margin-right: 4px; }
+.tc-bar { height: 6px; border-radius: 9px; background: rgba(0,0,0,.07); margin-top: 10px; overflow: hidden; }
+.tc-bar i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
+.is-india .tc-bar i { background: #2E7D50; }
+.tourism-calc { max-width: 760px; }
+.tourism-calc-sub { text-align: center; font-size: 13.5px; color: var(--brown-mid); margin: -6px 0 18px; }
+.tourism-calc-row > div { flex: 1 1 calc(50% - 12px); min-width: 180px; }
+.tc-stepper { display: flex; align-items: stretch; border: 1.5px solid rgba(217,125,156,.25); border-radius: 10px; overflow: hidden; background: #fff; }
+.tc-stepper button { width: 44px; border: 0; background: var(--gold-pale); color: var(--gold-dark); font-size: 20px; font-weight: 700; cursor: pointer; }
+.tc-stepper button:disabled { opacity: .4; cursor: not-allowed; }
+.tc-stepper input { border: 0 !important; border-radius: 0 !important; text-align: center; min-height: 44px; -moz-appearance: textfield; }
+.tc-stepper input::-webkit-outer-spin-button, .tc-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tourism-result div.tr-save span.tr-value { font-size: 22px; }
+.tr-pct { display: block; font-size: 12px; font-weight: 600; color: #2E7D50; margin-top: 2px; }
+.tc-meter { margin-top: 14px; }
+.tc-meter-track { height: 10px; border-radius: 9px; background: rgba(46,125,80,.15); overflow: hidden; }
+.tc-meter-track span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2E7D50, #5BB381); border-radius: 9px; transition: width .5s var(--ease); }
+.tc-meter p { text-align: center; font-size: 13px; font-weight: 600; color: var(--brown-deep); margin: 8px 0 0; }
+@media (max-width: 480px) { .tourism-calc-row > div { flex-basis: 100%; } .tourism-badges li { font-size: 12px; padding: 7px 11px; } }
+@media (prefers-reduced-motion: reduce) { .tourism-compare-card, .tc-meter-track span { transition: none; } }
+
+
+/* ══════════ Priority (Emergency) service card ══════════ */
+.svc-card.is-priority { border-color: rgba(214,51,108,.45); }
+.svc-card.is-priority::before { content: "Urgent care"; position: absolute; top: 10px; left: 10px; z-index: 3; background: #D6336C; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .4px; padding: 4px 10px; border-radius: 9999px; box-shadow: 0 4px 12px rgba(214,51,108,.35); }
+
+/* ══════════ DENTAL TOURISM — extra polish ══════════ */
+.tourism-section { position: relative; overflow: hidden; background: radial-gradient(ellipse 60% 50% at 8% 0%, rgba(243,135,158,.16), transparent 60%), radial-gradient(ellipse 55% 45% at 95% 100%, rgba(46,125,80,.09), transparent 60%), var(--cream-2, #FBF6F3); }
+.tourism-head h2 { font-size: clamp(24px, 3.4vw, 38px); line-height: 1.2; }
+.tourism-badges li { box-shadow: 0 4px 14px rgba(78,78,78,.07); transition: transform .25s var(--ease), box-shadow .25s; }
+.tourism-badges li:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(243,135,158,.25); }
+.tourism-badges li i { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--gold-pale); font-size: 12px; }
+.tourism-compare-card { position: relative; box-shadow: 0 8px 24px rgba(78,78,78,.08); }
+.tourism-compare-card:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(243,135,158,.22); }
+.tourism-compare-card .tc-flag { width: 44px; height: 44px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--gold-pale); font-size: 19px; }
+.tourism-compare-card.is-india { background: linear-gradient(160deg, #EAF6EF, #fff 70%); border-color: #2E7D50; }
+.tourism-compare-card.is-india .tc-flag { background: #D7EEDF; color: #2E7D50; }
+.tourism-compare-card.is-india::after { content: "Best value"; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #2E7D50; color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 3px 12px; border-radius: 9999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(46,125,80,.35); }
+.tourism-compare-card .tc-price { font-size: 22px; }
+.tourism-calc { position: relative; overflow: hidden; border: 1px solid rgba(243,135,158,.22); box-shadow: 0 18px 50px rgba(78,78,78,.12); }
+.tourism-calc::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--gold), #2E7D50); }
+.tourism-calc h4 { font-family: var(--font-display); font-size: 22px; margin-top: 6px; }
+.tourism-calc-row select:focus, .tc-stepper:focus-within { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(243,135,158,.22); }
+.tourism-result { background: linear-gradient(135deg, rgba(243,135,158,.08), rgba(46,125,80,.08)); border: 1px solid rgba(46,125,80,.15); }
+.tourism-result div.tr-save { background: #fff; border-radius: 12px; padding: 8px 6px; box-shadow: 0 6px 18px rgba(46,125,80,.15); }
+.tourism-cta .btn { padding: 14px 28px; font-size: 15px; box-shadow: 0 10px 26px rgba(243,135,158,.4); }
+@media (prefers-reduced-motion: reduce) { .tourism-badges li, .tourism-compare-card { transition: none; } .tourism-compare-card:hover, .tourism-badges li:hover { transform: none; } }
+
+/* ══════════ SERVICES — card polish (all screen sizes) ══════════ */
+.svc-carousel-viewport { padding: 14px 0 22px; margin: -14px 0 -22px; }   /* room for hover lift + shadow */
+.svc-card { border-radius: 20px; border: 1px solid rgba(243,135,158,.2); background: linear-gradient(180deg, #fff 0%, #FFF8F9 100%); box-shadow: 0 6px 22px rgba(78,78,78,.08); }
+.svc-card:hover { border-color: rgba(243,135,158,.55); box-shadow: 0 20px 44px rgba(243,135,158,.28); }
+.svc-card-img { height: auto; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #FDE3E9, #F9C3CE); }       /* ratio-based: same crop on every device */
+.svc-card-img img { object-fit: cover; object-position: center; }
+.svc-card-img::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, rgba(60,30,40,.32), transparent); z-index: 1; pointer-events: none; }
+.svc-card-img-placeholder .icon-lg { font-size: 46px; opacity: .9; }
+.svc-emoji { width: 46px; height: 46px; font-size: 22px; margin: -23px 0 0 16px; z-index: 2; border: 3px solid #fff; background: linear-gradient(135deg, #fff, #FDE3E9); box-shadow: 0 8px 18px rgba(243,135,158,.38); }
+.svc-body { padding: 10px 18px 18px; }
+.svc-body h3 { font-size: 18px; margin: 8px 0 6px; line-height: 1.25; }
+.svc-body p { font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
+.svc-arrow { width: 38px; height: 38px; font-size: 14px; align-self: flex-end; }
+.svc-card.is-priority { background: linear-gradient(180deg, #fff 0%, #FFF1F5 100%); }
+.svc-card.is-priority .svc-emoji { background: linear-gradient(135deg, #D6336C, #F3879E); box-shadow: 0 8px 18px rgba(214,51,108,.4); }
+.svc-dots { flex-wrap: wrap; gap: 8px; }
+.svc-dot { width: 9px; height: 9px; position: relative; }
+.svc-dot::after { content: ""; position: absolute; inset: -9px; }       /* bigger tap area on phones */
+@media (max-width: 480px) {
+  .svc-card { border-radius: 18px; }
+  .svc-card-img { aspect-ratio: 16 / 9; }
+  .svc-body h3 { font-size: 17px; }
+}
+
+/* ══════════ Device safety net ══════════ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video, canvas, iframe { max-width: 100%; }
